@@ -1,0 +1,25 @@
+# Folder provider Terraform (ukurannya ratusan MB, wajib di-ignore)
+.terraform/
+
+# File state (berisi data sensitif & IP/ARN infrastruktur)
+*.tfstate
+*.tfstate.*
+
+# File variabel berisi nilai asli / secret
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# File plan, log crash, dan override lokal
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Kredensial / key lokal kalau sewaktu-waktu ada
+*.pem
+*.key
+.env
