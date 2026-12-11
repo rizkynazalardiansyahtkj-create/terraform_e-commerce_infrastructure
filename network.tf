@@ -66,7 +66,7 @@ resource "aws_route_table" "private" {
   }
 }
 
-# Pengarahan trafic internet dari private subnet ke NAT instance
+# Instruction traffic from private subnet to NAT instance
 resource "aws_route" "private_nat" {
   route_table_id         = aws_route_table.private.id
   destination_cidr_block = "0.0.0.0/0"

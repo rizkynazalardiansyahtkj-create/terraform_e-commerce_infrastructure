@@ -131,6 +131,22 @@ resource "aws_security_group" "app" {
     security_groups = [aws_security_group.monitoring.id]
   }
 
+  ingress {
+    description     = "odoo"
+    from_port       = 8069
+    to_port         = 8069
+    protocol        = "tcp"
+    security_groups = [aws_security_group.nginx.id]
+  }
+
+  ingress {
+    description     = "postgres"
+    from_port       = 9187
+    to_port         = 9187
+    protocol        = "tcp"
+    security_groups = [aws_security_group.monitoring.id]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -141,7 +157,7 @@ resource "aws_security_group" "app" {
   tags = { Name = "${var.project_name}-app-sg" }
 }
 
-# Rule terpisah untuk Loki (3100) agar tidak terjadi circular depedency antar SG
+# separate rules for Loki (3100) to avoid circular dependency between SG
 resource "aws_security_group_rule" "Loki_from_nginx_and_app" {
   type                     = "ingress"
   description              = "Promtail push logs to Loki (3100) from App"

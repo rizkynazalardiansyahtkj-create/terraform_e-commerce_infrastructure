@@ -32,7 +32,9 @@ resource "aws_instance" "nginx" {
   vpc_security_group_ids = [aws_security_group.nginx.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
 
-  user_data = file("${path.module}/user_data/install_docker.sh")
+  user_data = templatefile("${path.module}/user_data/install_nginx.sh", {
+    app_server_ip = aws_instance.app.private_ip
+  })
 
   credit_specification {
     cpu_credits = "standard"
@@ -62,16 +64,19 @@ resource "aws_instance" "app" {
   ami                    = data.aws_ssm_parameter.al2023_ami.value
   instance_type          = var.app_instance_type
   subnet_id              = aws_subnet.private.id
+  private_ip             = "172.24.10.22"
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
 
-  user_data = file("${path.module}/user_data/install_docker.sh")
+  user_data = templatefile("${path.module}/user_data/install_odoo.sh", {
+    monitoring_ip = "172.24.10.23"
+  })
 
-  # Pastikan route NAT sudah jadi dulu sebelum private instance boot
+  # make sure NAT route is ready before private instance boot
   depends_on = [
-  aws_route.private_nat,
-  aws_route_table_association.private
-]
+    aws_route.private_nat,
+    aws_route_table_association.private
+  ]
 
   credit_specification {
     cpu_credits = "standard"
@@ -86,21 +91,24 @@ resource "aws_instance" "app" {
     Name = "${var.project_name}-app-server"
   }
 }
-
 # 4. Monitoring Instance - Prometheus, Loki, Grafana, AlertManager (Private Subnet)
 resource "aws_instance" "monitoring" {
   ami                    = data.aws_ssm_parameter.al2023_ami.value
   instance_type          = var.monitoring_instance_type
   subnet_id              = aws_subnet.private.id
+  private_ip             = "172.24.10.23"
   vpc_security_group_ids = [aws_security_group.monitoring.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
 
-  user_data = file("${path.module}/user_data/install_docker.sh")
+  user_data = templatefile("${path.module}/user_data/install_monitoring.sh", {
+    app_server_ip = aws_instance.app.private_ip
+    nginx_ip      = aws_instance.nginx.private_ip
+  })
 
   depends_on = [
-  aws_route.private_nat,
-  aws_route_table_association.private
-]
+    aws_route.private_nat,
+    aws_route_table_association.private
+  ]
 
   credit_specification {
     cpu_credits = "standard"

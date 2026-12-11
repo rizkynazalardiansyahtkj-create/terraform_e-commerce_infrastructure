@@ -13,13 +13,13 @@ resource "aws_iam_role" "ec2_role" {
   })
 }
 
-# Izin untuk AWS SSM
+# permission for AWS SSM
 resource "aws_iam_role_policy_attachment" "ssm_core" {
   role       = aws_iam_role.ec2_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-#Izin baca/tulis khusus ke bucket s3 proyek ini (pg_dump & Loki)
+# Permission to read/write specifically to this project's s3 bucket (pg_dump & Loki)
 resource "aws_iam_role_policy" "s3_access" {
   name = "${var.project_name}-s3-policy"
   role = aws_iam_role.ec2_role.id

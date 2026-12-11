@@ -7,10 +7,10 @@ dnf install -y iptables-services
 echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-nat.conf
 sysctl -p /etc/sysctl.d/99-nat.conf
 
-# Deteksi otomatis interface jaringan utama (misal ens5)
+# automatiocally detect primary network interface (e.g. ens5)
 PRIMARY_IF=$(ip route show default | awk '/default/ {print $5}')
 
-#Konfigurasi NAT Masquerade dan simpan permanen
+# configuration NAT Masquerade and save permanent configuration
 iptables -t nat -A POSTROUTING -o "$PRIMARY_IF" -j MASQUERADE
 iptables -F FORWARD
 iptables-save > /etc/sysconfig/iptables
