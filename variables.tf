@@ -1,10 +1,10 @@
 variable "profile_name" {
   type    = string
-  default = "Terraform-Infrastructure_as_Code"
+  default = "[Value]" # Your AWS account ( Must Init your account first before Fill this variable
 }
 
 variable "project_name" {
-  description = "Nama Prefix untuk semua resource AWS"
+  description = "Prefix name for all resource AWS"
   type        = string
   default     = "ecommerce-lab"
 }
@@ -64,7 +64,7 @@ variable "monitoring_instance_type" {
 #----------------------------------------Port Frontend dan backend yang akan di reverse-----------------------------------
 
 variable "app_ports" {
-  description = "Daftar Port container Backend dan Frontend di server app"
+  description = "Port list container Backend and Frontend di server app"
   type        = list(number)
   default     = [3000, 8000]
 }
