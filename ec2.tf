@@ -34,6 +34,7 @@ resource "aws_instance" "nginx" {
 
   user_data = templatefile("${path.module}/user_data/install_nginx.sh", {
     app_server_ip = aws_instance.app.private_ip
+    monitoring_ip = "172.24.10.23"
   })
 
   credit_specification {
